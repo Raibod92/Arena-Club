@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="سامانه جامع مدیریت باشگاه ورزشی — حضور و غیاب، برنامه روزانه و سالانه، گزارش تحلیل، شهریه و پروفایل بازیکنان" />
+<meta name="theme-color" content="#070b16" />
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('arena_theme');
+      if (t === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute('content', '#eef2f9');
+      }
+    } catch (e) {}
+  })();
+</script>
+<title>باشگاه آرنا | سامانه مدیریت تیم</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2300e29a'/%3E%3Cstop offset='1' stop-color='%234f8cff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='30' fill='url(%23g)'/%3E%3Cpath d='M32 14l5.4 10.9 12 1.7-8.7 8.5 2 12-10.7-5.6L21.3 47l2-12-8.7-8.5 12-1.7z' fill='%23071023'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" />
+<link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+
+<!-- ═══ اسپلش بارگذاری ═══ -->
+<div id="bootSplash" class="boot-splash" aria-hidden="true">
+  <div class="splash-inner">
+    <span class="splash-logo" data-icon="trophy" data-size="42"></span>
+    <b class="splash-title">باشگاه آرنا</b>
+    <span class="splash-sub">ARENA SPORTS CLUB</span>
+    <span class="splash-bar"><i></i></span>
+  </div>
+</div>
+
+<!-- ═══ نوار پیشرفت اسکرول ═══ -->                   
+<div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+<!-- ═══ پس‌زمینه گرافیکی متحرک ═══ -->
+<div class="bg-layer" aria-hidden="true">
+  <span class="aurora"></span>
+  <span class="blob blob-1"></span>
+  <span class="blob blob-2"></span>
+  <span class="blob blob-3"></span>
+  <span class="blob blob-4"></span>
+  <span class="beam beam-1"></span>
+  <span class="beam beam-2"></span>
+  <span class="grid-lines"></span>
+  <canvas class="fx-canvas" id="fxCanvas"></canvas>
+  <span class="spotlight"></span>
+  <span class="scanlines"></span>
+  <span class="noise"></span>
+  <span class="vignette"></span>
+</div>
+
+<!-- ═══════════════ صفحه ورود ═══════════════ -->
+<section id="loginView" class="login">
+  <div class="login-shell">
+
+    <!-- ستون برند -->
+    <aside class="login-brand">
+      <div class="brand-badge">
+        <span class="brand-logo" data-icon="trophy" data-size="30"></span>
+        <div>
+          <strong>باشگاه آرنا</strong>
+          <small>ARENA SPORTS CLUB</small>
+        </div>
+      </div>
+
+      <h1 class="brand-title">سامانه جامع <span class="grad-text">مدیریت تیم</span></h1>
+      <p class="brand-sub">
+        حضور و غیاب هوشمند، برنامه تمرینی روزانه و سالانه، تحلیل عملکرد بازیکنان،
+        مدیریت شهریه و ارتباط لحظه‌ای مربی با بازیکن و والدین.
+      </p>
+
+      <ul class="brand-feats">
+        <li><span data-icon="check" data-size="16"></span> حضور و غیاب با ارسال خودکار به والدین</li>
+        <li><span data-icon="chart" data-size="16"></span> تحلیل نرم‌افزاری + یادداشت اختصاصی مربی</li>
+        <li><span data-icon="calendar" data-size="16"></span> تقویم سالانه تمرین با فایل word / pptx / mkv</li>
+        <li><span data-icon="wallet" data-size="16"></span> مدیریت شهریه و فعال/غیرفعال‌سازی خودکار</li>
+      </ul>
+
+      <div class="brand-stats">
+        <div class="bs-item"><b id="loginStatPlayers">۰</b><span>بازیکن ثبت‌شده</span></div>
+        <div class="bs-item"><b id="loginStatSessions">۰</b><span>جلسه تمرین</span></div>
+        <div class="bs-item"><b id="loginStatReports">۰</b><span>گزارش تحلیلی</span></div>
+      </div>
+
+      <div class="orbit" aria-hidden="true">
+        <span class="orbit-ring"></span>
+        <span class="orbit-ring r2"></span>
+        <span class="orbit-ball"></span>
+        <span class="orbit-core" data-icon="football" data-size="42"></span>
+      </div>
+    </aside>
+
+    <!-- ستون فرم -->
+    <div class="login-card glass">
+      <div class="role-switch" id="roleSwitch">
+        <button class="role-btn active" data-role="manager">
+          <span data-icon="shield" data-size="18"></span> مدیر باشگاه
+        </button>
+        <button class="role-btn" data-role="player">
+          <span data-icon="user" data-size="18"></span> بازیکن
+        </button>
+        <span class="role-glider"></span>
+      </div>
+
+      <!-- فرم مدیر -->
+      <form id="managerForm" class="login-form" autocomplete="off">
+        <div class="field">
+          <label>نام کاربری مدیر</label>
+          <div class="input-wrap">
+            <span data-icon="user" data-size="18"></span>
+            <input type="text" name="username" id="mgrUser" placeholder="modir" value="modir" />
+          </div>
+        </div>
+        <div class="field">
+          <label>رمز عبور اختصاصی</label>
+          <div class="input-wrap">
+            <span data-icon="lock" data-size="18"></span>
+            <input type="password" name="password" id="mgrPass" placeholder="••••••••" />
+            <button type="button" class="eye" data-toggle-pass="mgrPass" data-icon="eye" data-size="17"></button>
+          </div>
+        </div>
+        <label class="remember"><input type="checkbox" id="mgrRemember" /> <span>مرا به خاطر بسپار</span></label>
+        <button class="btn btn-primary btn-block btn-glow" type="submit">
+          <span data-icon="logout" data-size="18"></span> ورود به پنل مدیریت
+        </button>
+      </form>
+
+      <!-- فرم بازیکن -->
+      <form id="playerForm" class="login-form hidden" autocomplete="off">
+        <div class="field">
+          <label>کد ملی بازیکن</label>
+          <div class="input-wrap">
+            <span data-icon="idcard" data-size="18"></span>
+            <input type="text" name="username" id="plNational" placeholder="۱۰ رقم کد ملی" inputmode="numeric" />
+          </div>
+        </div>
+        <div class="field">
+          <label>رمز عبور اختصاصی</label>
+          <div class="input-wrap">
+            <span data-icon="lock" data-size="18"></span>
+            <input type="password" name="password" id="plPass" placeholder="••••••••" />
+            <button type="button" class="eye" data-toggle-pass="plPass" data-icon="eye" data-size="17"></button>
+          </div>
+        </div>
+        <label class="remember"><input type="checkbox" id="plRemember" /> <span>مرا به خاطر بسپار</span></label>
+        <button class="btn btn-primary btn-block btn-glow" type="submit">
+          <span data-icon="football" data-size="18"></span> ورود به پنل بازیکن
+        </button>
+      </form>
+
+      <div class="login-alert hidden" id="loginAlert"></div>
+
+      <details class="demo-box">
+        <summary><span data-icon="info" data-size="15"></span> اطلاعات ورود نمونه (برای تست)</summary>
+        <div class="demo-grid">
+          <div class="demo-row">
+            <span class="tag tag-emerald">مدیر</span>
+            <code>modir</code>
+            <code>modir1234</code>
+            <button class="mini-copy" data-copy="modir1234">کپی رمز</button>
+          </div>
+          <div class="demo-row">
+            <span class="tag tag-sky">بازیکن</span>
+            <code id="demoPlayerNid">—</code>
+            <code id="demoPlayerPass">—</code>
+            <button class="mini-copy" data-copy-target="demoPlayerPass">کپی رمز</button>
+          </div>
+        </div>
+      </details>
+
+      <p class="login-foot">
+        نسخه ۱.۰ — داده‌ها به‌صورت محلی روی مرورگر شما ذخیره می‌شود
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ اپلیکیشن ═══════════════ -->
+<div id="appView" class="app hidden">
+  <div class="app-scrim" id="appScrim"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="side-brand">
+      <span class="brand-logo" data-icon="trophy" data-size="22"></span>
+      <div class="side-brand-t">
+        <strong>باشگاه آرنا</strong>
+        <small id="sideRoleLabel">پنل مدیریت</small>
+      </div>
+      <button class="icon-btn side-close" id="sideClose" data-icon="close" data-size="18"></button>
+    </div>
+
+    <nav class="side-nav" id="sideNav"></nav>
+
+    <div class="side-foot">
+      <div class="side-user">
+        <span class="avatar" id="sideAvatar">م</span>
+        <div class="side-user-t">
+          <strong id="sideUserName">مدیر باشگاه</strong>
+          <small id="sideUserSub">مدیریت کل باشگاه</small>
+        </div>
+      </div>
+      <button class="btn btn-ghost btn-block" id="logoutBtn">
+        <span data-icon="logout" data-size="17"></span> خروج از حساب
+      </button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar glass">
+      <button class="icon-btn only-mobile" id="menuBtn" data-icon="menu" data-size="20"></button>
+      <div class="topbar-title">
+        <h2 id="pageTitle">خانه</h2>
+        <p id="pageSub">نمای کلی باشگاه</p>
+      </div>
+      <div class="topbar-right">
+        <div class="clock">
+          <b id="clockTime">--:--</b>
+          <span id="clockDate">—</span>
+        </div>
+        <button class="icon-btn" id="themeBtn" title="تغییر تم" aria-label="تغییر تم">
+          <span data-icon="moon" data-size="19"></span>
+        </button>
+        <button class="icon-btn" id="bellBtn" title="پیام‌ها">
+          <span data-icon="bell" data-size="19"></span>
+          <i class="badge-dot hidden" id="bellBadge">0</i>
+        </button>
+        <button class="icon-btn" id="topLogoutBtn" title="خروج از حساب" aria-label="خروج از حساب">
+          <span data-icon="logout" data-size="19"></span>
+        </button>
+        <div class="topbar-avatar">
+          <span class="avatar" id="topAvatar">م</span>
+          <div class="tb-user">
+            <strong id="topUserName">مدیر باشگاه</strong>
+            <small id="topUserRole">مدیر</small>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="page" id="page"></div>
+  </main>
+
+  <nav class="mobile-nav glass" id="mobileNav"></nav>
+</div>
+
+<!-- ═══ لایه‌های شناور ═══ -->
+<div id="toastWrap" class="toast-wrap"></div>
+<div id="modalRoot" class="modal-root hidden"></div>
+<div id="drawerRoot" class="drawer-root hidden"></div>
+<input type="file" id="hiddenFileInput" hidden />
+
+<script type="module" src="assets/js/app.js"></script>
+</body>
+</html>
